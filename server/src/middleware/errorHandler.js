@@ -1,6 +1,7 @@
 import { AppError } from '../utils/AppError.js';
+import { redactUrl } from '../utils/redactUrl.js';
 
-export const notFoundHandler = (req, _res, next) => next(AppError.notFound(`Route ${req.method} ${req.originalUrl} not found`));
+export const notFoundHandler = (req, _res, next) => next(AppError.notFound(`Route ${req.method} ${redactUrl(req.originalUrl)} not found`));
 
 /** Maps known library errors onto AppErrors so the client always gets a meaningful message. */
 export const normalizeError = (err) => {
@@ -22,7 +23,7 @@ export const normalizeError = (err) => {
 export const createErrorHandler = ({ logger, isProd = false }) => (err, req, res, _next) => {
   const appError = normalizeError(err);
   const log = req.log || logger;
-  const context = { err, statusCode: appError.statusCode, code: appError.code, path: req.originalUrl, method: req.method, userId: req.user?.id };
+  const context = { err, statusCode: appError.statusCode, code: appError.code, path: redactUrl(req.originalUrl), method: req.method, userId: req.user?.id };
 
   if (appError.statusCode >= 500) log.error(context, 'Unhandled server error');
   else log.warn(context, appError.message);

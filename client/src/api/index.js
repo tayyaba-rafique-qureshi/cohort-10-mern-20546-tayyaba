@@ -23,6 +23,13 @@ export const notesApi = {
   },
 };
 
+export const shareApi = {
+  get: (noteId) => request(`/notes/${noteId}/share`),
+  create: (noteId) => request(`/notes/${noteId}/share`, { method: 'POST' }),
+  remove: (noteId) => request(`/notes/${noteId}/share`, { method: 'DELETE' }),
+  view: (token) => request(`/shared/${encodeURIComponent(token)}`),
+};
+
 export const userApi = {
   profile: () => request('/users/me'),
   update: (changes) => request('/users/me', { method: 'PATCH', body: changes }),

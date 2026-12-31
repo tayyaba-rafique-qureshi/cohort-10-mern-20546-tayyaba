@@ -46,3 +46,13 @@ CREATE TABLE IF NOT EXISTS note_tags (
   CONSTRAINT fk_note_tags_note FOREIGN KEY (note_id) REFERENCES notes (id) ON DELETE CASCADE,
   CONSTRAINT fk_note_tags_tag  FOREIGN KEY (tag_id)  REFERENCES tags (id)  ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Public read-only links. A row exists only while its note is shared.
+CREATE TABLE IF NOT EXISTS note_shares (
+  note_id     INT UNSIGNED NOT NULL,
+  token       CHAR(43) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,  -- case-sensitive
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (note_id),
+  UNIQUE KEY uq_note_shares_token (token),
+  CONSTRAINT fk_note_shares_note FOREIGN KEY (note_id) REFERENCES notes (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -7,8 +7,9 @@ import Spinner from '../components/Spinner';
 import TagInput from '../components/TagInput';
 import ColorPicker from '../components/ColorPicker';
 import ConfirmDialog from '../components/ConfirmDialog';
+import ShareDialog from '../components/ShareDialog';
 import TemplatePicker from '../components/TemplatePicker';
-import { IconArrowLeft, IconPin, IconTrash, IconCheck, IconCopy } from '../components/Icons';
+import { IconArrowLeft, IconPin, IconTrash, IconCheck, IconCopy, IconShare } from '../components/Icons';
 import { createNote, updateNote, deleteNote, fetchTags } from '../store/notesSlice';
 import { notesApi } from '../api';
 import useHotkeys from '../hooks/useHotkeys';
@@ -57,6 +58,7 @@ function Editor({ editorKey, template }) {
   const [failedNote, setFailedNote] = useState(null);
   const [titleError, setTitleError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const savedId = useRef(noteId);
   const lastSave = useRef(Promise.resolve());
 
@@ -206,6 +208,7 @@ function Editor({ editorKey, template }) {
           <button type="button" className={`icon-btn ${note.isPinned ? 'is-active' : ''}`} onClick={() => set({ isPinned: !note.isPinned })}
             aria-pressed={note.isPinned} aria-label={note.isPinned ? 'Unpin note' : 'Pin note'} title="Pin"><IconPin size={17} /></button>
           <button type="button" className="icon-btn" onClick={copyText} aria-label="Copy note text" title="Copy"><IconCopy size={17} /></button>
+          {!isNew && <button type="button" className="icon-btn" onClick={() => setSharing(true)} aria-label="Share note" title="Share"><IconShare size={17} /></button>}
           {!isNew && <button type="button" className="icon-btn danger" onClick={() => setConfirmDelete(true)} aria-label="Delete note" title="Delete"><IconTrash size={17} /></button>}
         </div>
       </div>
@@ -246,6 +249,7 @@ function Editor({ editorKey, template }) {
         </div>
       </form>
 
+      <ShareDialog open={sharing} noteId={noteId} onClose={() => setSharing(false)} />
       <ConfirmDialog open={confirmDelete} danger title="Delete this note?" confirmLabel="Delete"
         message="This note will be permanently deleted." onConfirm={remove} onCancel={() => setConfirmDelete(false)} />
       <ConfirmDialog open={blocker.state === 'blocked'} title="Discard changes?" confirmLabel="Discard"

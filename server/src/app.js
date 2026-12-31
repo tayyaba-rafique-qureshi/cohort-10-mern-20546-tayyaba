@@ -7,8 +7,10 @@ import { randomUUID } from 'node:crypto';
 import { createRouter } from './routes/index.js';
 import { createAuthMiddleware } from './middleware/auth.js';
 import { createErrorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { redactUrl } from './utils/redactUrl.js';
 import { createAuthController } from './controllers/authController.js';
 import { createNoteController } from './controllers/noteController.js';
+import { createShareController } from './controllers/shareController.js';
 import { createUserController } from './controllers/userController.js';
 
 /**
@@ -33,10 +35,10 @@ export const createApp = ({ services, logger, clientOrigin, isProd = false, rate
       if (res.statusCode >= 400) return 'warn';
       return 'info';
     },
-    customSuccessMessage: (req, res, time) => `${req.method} ${req.url} -> ${res.statusCode} (${Math.round(time)}ms)`,
-    customErrorMessage: (req, res) => `${req.method} ${req.url} -> ${res.statusCode}`,
+    customSuccessMessage: (req, res, time) => `${req.method} ${redactUrl(req.url)} -> ${res.statusCode} (${Math.round(time)}ms)`,
+    customErrorMessage: (req, res) => `${req.method} ${redactUrl(req.url)} -> ${res.statusCode}`,
     serializers: {
-      req: (req) => ({ id: req.id, method: req.method, url: req.url, ip: req.remoteAddress }),
+      req: (req) => ({ id: req.id, method: req.method, url: redactUrl(req.url), ip: req.remoteAddress }),
       res: (res) => ({ statusCode: res.statusCode }),
     },
     autoLogging: { ignore: (req) => req.url === '/api/health' },
@@ -51,6 +53,7 @@ export const createApp = ({ services, logger, clientOrigin, isProd = false, rate
   const controllers = {
     auth: createAuthController({ authService: services.authService, isProd }),
     notes: createNoteController({ noteService: services.noteService }),
+    shares: createShareController({ shareService: services.shareService }),
     users: createUserController({ userService: services.userService }),
   };
 

@@ -15,7 +15,7 @@ const FEATURES = [
 
 const FAQ = [
   { q: 'Is Bayaz free to use?', a: 'Yes. Create an account and start writing. There are no limits on the number of notes.' },
-  { q: 'Who can read my notes?', a: 'Only you. Every request is authenticated and every query is scoped to your account.' },
+  { q: 'Who can read my notes?', a: 'Only you, unless you create a share link for a note. You can stop sharing at any time. Every request is authenticated and every query is scoped to your account.' },
   { q: 'Can I move my notes elsewhere?', a: 'Export all notes as a JSON file from your dashboard and import them again whenever you like.' },
 ];
 

@@ -19,7 +19,7 @@ const upload = multer({
 });
 
 export const createRouter = ({ controllers, requireAuth, rateLimitAuth = true }) => {
-  const { auth, notes, users } = controllers;
+  const { auth, notes, shares, users } = controllers;
   const router = Router();
 
   const authLimiter = rateLimitAuth
@@ -50,6 +50,12 @@ export const createRouter = ({ controllers, requireAuth, rateLimitAuth = true })
   router.put('/notes/:id', requireAuth, validate(idParamSchema, 'params'), validate(noteUpdateSchema), h(notes.update));
   router.patch('/notes/:id/pin', requireAuth, validate(idParamSchema, 'params'), h(notes.togglePin));
   router.delete('/notes/:id', requireAuth, validate(idParamSchema, 'params'), h(notes.remove));
+
+  // Share links (the last route is public)
+  router.get('/notes/:id/share', requireAuth, validate(idParamSchema, 'params'), h(shares.get));
+  router.post('/notes/:id/share', requireAuth, validate(idParamSchema, 'params'), h(shares.create));
+  router.delete('/notes/:id/share', requireAuth, validate(idParamSchema, 'params'), h(shares.remove));
+  router.get('/shared/:token', h(shares.view));
 
   // Profile
   router.get('/users/me', requireAuth, h(users.profile));

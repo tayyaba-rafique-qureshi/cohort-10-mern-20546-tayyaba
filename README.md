@@ -25,15 +25,16 @@ a real API, a MySQL database and authentication.
 | Create / edit / delete notes | REST API `server/src/routes/index.js` + `client/src/pages/NoteEditor.jsx` |
 | Rich-text editing | TipTap editor `client/src/components/RichEditor.jsx` (headings, bold/italic/underline, highlight, lists, checklists, quotes, code, links, undo/redo) |
 | Pino logging (HTTP req/res, errors, user activity) | `server/src/config/logger.js`, `pino-http` in `server/src/app.js`, `logger.info(...)` in services |
-| MySQL schema | `server/src/db/schema.sql` (users, notes, tags, note_tags) |
+| MySQL schema | `server/src/db/schema.sql` (users, notes, tags, note_tags, note_shares) |
 | Global exception handling | `server/src/middleware/errorHandler.js` + `asyncHandler` + process-level handlers in `server.js` |
-| Mocha/Chai backend tests (controllers, services, data access) | `server/test/**` – 75 tests, ~97% coverage |
-| Jest frontend tests | `client/src/__tests__/**` – 52 tests (React Testing Library) |
+| Mocha/Chai backend tests (controllers, services, data access) | `server/test/**` – 85 tests, ~97% coverage |
+| Jest frontend tests | `client/src/__tests__/**` – 70 tests (React Testing Library) |
 | SonarQube | `sonar-project.properties`, `docker-compose.yml` (SonarQube service), CI job |
 | Dashboard with notes + profile | `client/src/pages/Dashboard.jsx`, `Profile.jsx` |
 | Git branching & merging | See [Git workflow](#git-workflow) |
 | ⭐ Real-time updates (Socket.IO) | `server/src/sockets/index.js`, `client/src/hooks/useRealtime.js` |
 | ⭐ Export / import | `GET /api/notes/export`, `POST /api/notes/import`, Import/Export buttons on the dashboard |
+| ⭐ Share a note | Share button in the editor creates a public read-only link (`/shared/:token`) that the owner can stop |
 | ⭐ Search & filter | Search box, tag chips, pinned filter and sort on the dashboard (server-side SQL filtering) |
 
 ## Tech stack
@@ -100,7 +101,7 @@ If you use the Docker MySQL, set `DB_USER=inkwell` and `DB_PASSWORD=inkwell` in 
 ```bash
 cd client
 npm install
-npm run dev                 # http://localhost:5173 (proxies /api and /socket.io to :5000)
+npm run dev                 # http://localhost:3000 (proxies /api and /socket.io to :5000)
 ```
 
 ### 4. Tests
@@ -131,6 +132,8 @@ All responses use one envelope: `{ "success": true, "data": … }` or
 | GET | `/api/notes/tags` | ✔ | My tags with counts |
 | GET | `/api/notes/export` | ✔ | Download all notes as JSON |
 | POST | `/api/notes/import` | ✔ | Upload a JSON export (`multipart/form-data`, field `file`) |
+| GET / POST / DELETE | `/api/notes/:id/share` | ✔ | See, create or stop the note's public link (owner only) |
+| GET | `/api/shared/:token` | – | Read a shared note (title, content, tags, colour, date) |
 | GET | `/api/users/me` | ✔ | Profile + stats + top tags |
 | PATCH | `/api/users/me` | ✔ | Update `name` / `bio` |
 | GET | `/api/health` | – | Health check |
@@ -144,6 +147,7 @@ users (id PK, name, email UNIQUE, password_hash, bio, last_login_at, created_at,
 notes (id PK, user_id FK→users ON DELETE CASCADE, title, content, plain_text, color, is_pinned, created_at, updated_at)
 tags  (id PK, user_id FK→users, name, UNIQUE(user_id, name))
 note_tags (note_id FK→notes, tag_id FK→tags, PK(note_id, tag_id))
+note_shares (note_id PK FK→notes ON DELETE CASCADE, token UNIQUE, created_at)
 ```
 `content` holds sanitised editor HTML; `plain_text` is a text-only copy used for search, previews and word counts.
 

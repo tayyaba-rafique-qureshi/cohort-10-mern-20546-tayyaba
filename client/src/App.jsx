@@ -16,6 +16,7 @@ const Login = lazy(() => import('./pages/Login'));
 const Signup = lazy(() => import('./pages/Signup'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const NoteEditor = lazy(() => import('./pages/NoteEditor'));
+const SharedNote = lazy(() => import('./pages/SharedNote'));
 const Profile = lazy(() => import('./pages/Profile'));
 
 const page = (Component) => (
@@ -26,6 +27,7 @@ export const routes = [{
   errorElement: <RouteError />,
   children: [
     { path: '/', element: <Landing /> },
+    { path: '/shared/:token', element: page(SharedNote) },
     {
       element: <PublicOnlyRoute />,
       children: [
