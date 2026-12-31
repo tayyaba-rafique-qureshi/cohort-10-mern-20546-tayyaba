@@ -15,6 +15,8 @@ export const getPool = () => {
       dateStrings: false,
       timezone: 'Z',
     });
+    // Dates are read as UTC (timezone: 'Z'), so MySQL has to write them as UTC too, whatever its own time zone is.
+    pool.on('connection', (conn) => { conn.query("SET time_zone = '+00:00'"); });
     logger.info({ host: env.db.host, database: env.db.database }, 'MySQL pool created');
   }
   return pool;
